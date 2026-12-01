@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  targetSdk 28 起，Android 默认禁止明文 HTTP。页面本身跑在 http://127.0.0.1:<端口>（那是本机自己的
+  资源服务器，不出设备），所以只对回环地址开明文，别的域名一律照旧只许 HTTPS。
+  AI 辅助走 https://api.deepseek.com、https://dashscope.aliyuncs.com，不受这条影响。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,1 @@
+/*! 文明与地图 v1.8.0 | Copyright (C) 2026 guaner-334 | AGPL-3.0-only | https://github.com/guaner-334/civ-atlas */let l=null;function o(n,t){l={id:n,note:t}}let e=null;function u(n){e=n}function r(){const n=e;return e=null,n}function i(n){if((l==null?void 0:l.id)!==n)return null;const{note:t}=l;return l=null,t}export{r as a,u as b,o as h,i as t};

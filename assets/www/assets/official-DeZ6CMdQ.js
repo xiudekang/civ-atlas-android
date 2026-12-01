@@ -1,0 +1,1 @@
+/*! 文明与地图 v1.8.0 | Copyright (C) 2026 guaner-334 | AGPL-3.0-only | https://github.com/guaner-334/civ-atlas */import{dD as e,nJ as o}from"./index-Ns5pnDhm.js";import"./routes-DUKJu23B.js";import{O as m}from"./simOfficial-Dwg1BxCp.js";e("arid");e("ice");o(i=>i.desert!==void 0);new Set(m);

@@ -1,0 +1,23 @@
+# 打包产物（走 Release 发布，不进仓库）
+build/
+*.apk
+*.aab
+
+# 签名材料：绝对不能进仓库
+keystore/*.jks
+keystore/*.keystore
+keystore/*.pass
+*.p12
+
+# 装依赖 / 临时目录
+node_modules/
+.upstream/
+tmp/
+.DS_Store
+
+# 打包工具的大文件：CI 和本地都现下（见 README「自己打包」）
+tools/r8.jar
+tools/platform/*.jar
+
+# 本地验页面用的软链/依赖
+node_modules
