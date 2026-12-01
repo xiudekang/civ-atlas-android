@@ -1,14 +1,14 @@
 name: build
 
 # 推一个 v* 的 tag 就自动出包，并挂到对应的 Release 上。
-# 需要两个仓库 Secret：
-#   KEYSTORE_BASE64    release.jks 的 base64（base64 -w0 keystore/release.jks）
-#   KEYSTORE_PASS      keystore/release.pass 的内容
-# 没有这两个 Secret 时只出调试版，能跑但不适合分发。
+# 需要两个仓库 Secret（没有就只出调试版）：
+#   KEYSTORE_BASE64   base64 -w0 keystore/release.jks
+#   KEYSTORE_PASS     keystore/release.pass 的内容
 
 on:
   push:
-    tags: ['v*']
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -16,42 +16,49 @@ permissions:
 
 jobs:
   apk:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: 取代码
+        uses: actions/checkout@v4
 
       - name: 装工具链
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             openjdk-17-jdk-headless android-sdk-build-tools android-sdk-platform-23 \
-            apksigner zipalign zip
-          # D8 和 API 29 的 android.jar 不进仓库，这里现下
-          curl -fsSL -o tools/r8.jar \
-            https://maven.google.com/com/android/tools/r8/8.9.35/r8-8.9.35.jar
-          curl -fsSL -o platform-29.zip \
-            https://dl.google.com/android/repository/platform-29_r05.zip
+            apksigner zipalign zip unzip
+          curl -fsSL -o tools/r8.jar https://maven.google.com/com/android/tools/r8/8.9.35/r8-8.9.35.jar
+          curl -fsSL -o platform-29.zip https://dl.google.com/android/repository/platform-29_r05.zip
           mkdir -p tools/platform
           unzip -j -o platform-29.zip android-10/android.jar -d tools/platform
           mv tools/platform/android.jar tools/platform/android-29.jar
 
       - name: 放签名钥匙
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          mkdir -p keystore
-          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore/release.jks
-          printf '%s' "${{ secrets.KEYSTORE_PASS }}" > keystore/release.pass
+          if [ -n "$KS_B64" ]; then
+            mkdir -p keystore
+            printf '%s' "$KS_B64" | base64 -d > keystore/release.jks
+            printf '%s' "$KS_PASS" > keystore/release.pass
+            echo "用正式钥匙签名"
+          else
+            echo "没有配置 KEYSTORE_BASE64，只出调试版"
+          fi
 
       - name: 打包
         run: bash tools/build.sh
 
-      - name: 传上去
+      - name: 列一下产物
+        run: ls -lh build/*.apk
+
+      - name: 挂到 Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            build/civ-atlas-release.apk
-            build/civ-atlas-debug.apk
+          files: build/*.apk
           fail_on_unmatched_files: false
           body: |
-            网页本体来自 [guaner-334/civ-atlas](https://github.com/guaner-334/civ-atlas)，
-            以 AGPL-3.0 发布。版本对应见 `assets/www/UPSTREAM.json`。
+            非官方 Android 移植。网页本体来自 guaner-334/civ-atlas，以 AGPL-3.0 发布。
+            版本对应见仓库里的 assets/www/UPSTREAM.json。
