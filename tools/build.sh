@@ -38,6 +38,9 @@ D8_JAR="${D8_JAR:-$ROOT/tools/r8.jar}"
 BUILD="$ROOT/build"
 APP_NAME="civ-atlas"
 VERSION_NAME="1.8.0-mobile"
+# 产物文件名只用 ASCII：中文名传到 GitHub / 各种网盘会被悄悄吃掉，
+# 之前就出过一次「文明与地图-1.8.0-release.apk」变成「-1.8.0-release.apk」的事故
+SHORT_VERSION="${VERSION_NAME%%-*}"
 
 AAPT2="$BT/aapt2"
 ZIPALIGN="$BT/zipalign"
@@ -94,7 +97,7 @@ fi
 
 "$APKSIGNER" sign --ks "$KS_DEBUG" --ks-pass pass:android --key-pass pass:android \
   --ks-key-alias androiddebugkey --v1-signing-enabled true --v2-signing-enabled true \
-  --out "$BUILD/$APP_NAME-debug.apk" "$BUILD/$APP_NAME-aligned.apk"
+  --out "$BUILD/$APP_NAME-$SHORT_VERSION-debug.apk" "$BUILD/$APP_NAME-aligned.apk"
 
 # ---------------------------------------------------------------- 正式签名
 if [ "$MODE" = "both" ]; then
@@ -108,8 +111,8 @@ if [ "$MODE" = "both" ]; then
   else
     "$APKSIGNER" sign --ks "$KS_REL" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" \
       --ks-key-alias civ-atlas --v1-signing-enabled true --v2-signing-enabled true \
-      --out "$BUILD/$APP_NAME-release.apk" "$BUILD/$APP_NAME-aligned.apk"
-    echo "   正式版：$BUILD/$APP_NAME-release.apk"
+      --out "$BUILD/$APP_NAME-$SHORT_VERSION.apk" "$BUILD/$APP_NAME-aligned.apk"
+    echo "   正式版：$BUILD/$APP_NAME-$SHORT_VERSION.apk"
   fi
 fi
 
